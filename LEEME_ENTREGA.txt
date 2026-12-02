@@ -1,0 +1,83 @@
+PROGRAMACION DE MOTORES 1 - FINAL - HP - 2026
+Proyecto: DV_C5_AM2  |  Unreal Engine 5.6.1  |  100 % Blueprints (sin C++)
+Archivo de entrega: TPX_GrupoNN.zip (File > Zip Project) + build + este documento
+
+==========================================================================
+1. COMO PROBARLO
+==========================================================================
+Mapa inicial: /Game/Parcial2/MenuInicial/MenuInicial
+Controles: WASD mover | Ctrl agacharse (mas lento, esquiva el proyectil de la lanzadora) |
+           1 Flipendo | 2 Rictusempra | 3 Alohomora (mantener = resalta objetivos por MPC; la cerradura del pasillo
+           inicial bloquea el paso hasta lanzarlo) |
+           O abre Opciones dentro del nivel | Libro (acercarse): guardar / cargar.
+Niveles: nivel4-2 (nivel 1), Nivel_Basilisco (nivel 2 con jefe), nivel4-0 (nivel original donde tambien se puede perder).
+Cheat: boton "Selector de niveles (truco)" del menu abre cualquiera de los tres.
+Tiempo limite por dificultad (DT_Dificultad): Facil 300 s, Normal 240 s, Dificil 180 s.
+
+==========================================================================
+2. REGLAS DURAS
+==========================================================================
+- Sin nodos Delay: se busco en los .uasset/.umap (0 nodos Delay, 0 acciones latentes). Los tiempos usan acumuladores en Tick.
+- Level Blueprints vacios en todos los mapas.
+- UI del personaje: Pawn -> Controller -> HUD (BP_HUD_Juego) -> Widget. El personaje nunca crea widgets.
+- Sin C++: el proyecto no tiene Source ni modulos.
+- Compilacion: todos los Blueprints propios compilan sin errores; en las pruebas en PIE el log no tiene "Accessed None".
+
+==========================================================================
+3. SISTEMAS (donde esta cada cosa)
+==========================================================================
+Core/BP_GI_Juego ........ GameInstance: dificultad, idioma, volumenes (maestro x musica x efectos), ranura de guardado,
+                          Traducir(Clave) con DT_Textos, GetFilaDificultad con DT_Dificultad, funciones de feedback
+                          (SFX, Chispas, Sacudida) que usan todos los Blueprints.
+Data/DT_Dificultad ....... DataTable (S_Dificultad): tiempo, vida del jugador, dano/velocidad/cadencia del enemigo.
+Data/DT_Textos ........... DataTable (S_Texto): textos ES/EN.
+Health/BPC_HealthComponent  HealthComponent: ApplyDamage / Heal / ResetHealth (jugador y enemigos).
+SpellComponente/BPC_SpellComponent  ApplySpell(Flipendo/Rictusempra/Alohomora); la UI muestra el hechizo activo.
+ThirdPerson/BP_ThirdPersonCharacter  Movimiento, agacharse, hechizos por line trace + interfaces, tiempo, dano con i-frames,
+                          curacion, guardado/restauracion, tecla O (Opciones).
+Anim/ABP_Jugador, ABP_Enemigo, ABP_Basilisco  Un Anim Instance por personaje.
+Core/BP_HUD_Juego + UI/WBP_HUD_Juego  Vida, tiempo, hechizo, objetivo.
+UI/WBP_FinJuego .......... Victoria / Derrota con Reiniciar y Menu.
+UI/WBP_MenuPrincipal ..... Jugar>Dificultad, Cargar, Como jugar, Creditos, Opciones, Niveles (truco), Salir.
+UI/WBP_Opciones .......... UNA sola pantalla para menu y niveles: 3 volumenes, resolucion, sombras, VSync, limite de FPS,
+                          daltonismo y 2 idiomas con cambio inmediato.
+UI/WBP_Libro + Puzzle/BP_Libro + Core/BP_SaveJuego  5 ranuras: posicion y nivel, vida, tiempo restante, dificultad,
+                          posicion y vida de los enemigos, estado del jefe y posiciones finales de los braseros.
+Puzzle/BP_ZonaObjetivo ... Cuenta cada Tick los objetos I_Flipendo dentro de la zona y avisa a la puerta.
+Puzzle/BP_PuertaSalida ... Se abre con 3 zonas activas; caja Bloqueo oculta impide rodearla. BP_MetaNivel = salida.
+IA_V2/BP_Enemy + AIC_Enemy2 + BT_Enemy  Patrulla por waypoints, dispara a distancia al verte, vuelve a patrullar tras 5 s.
+Items/BP_Proyectil, BP_RanaChocolate  Proyectil / rana de chocolate (cura 30).
+Trampas .................. TrampaFija (pinchos), BP_TrampaLanzadora (spawnea proyectiles), BP_TrampaPendulo (movil),
+                          BP_TrampaCaida (columna que cae).
+Puzzle/BP_Basilisco ...... Jefe: serpiente de 10 segmentos de columna del kit de castillo (material M_Basilisco) que ondula
+                          en Tick. Fase 1 y fase 2 (50 % de vida: el ritual se rompe y dispara en abanico). Su vida baja
+                          cuando el jugador completa el ritual de las 3 zonas (pelea tipo puzzle).
+Cinematica/LS_Basilisco .. Level Sequence de 8 s: 2 cortes de camara, fundidos, personaje animado, musica.
+Material dinamico ........ I_RectuSembra: la tortuga vulnerable parpadea 3 s antes de volver a su material.
+
+==========================================================================
+4. LIMITACIONES CONOCIDAS (honestas)
+==========================================================================
+- No hay modelo de basilisco en Fab/Models Resource a disposicion: el jefe es una serpiente de piedra armada con piezas
+  del kit de castillo.
+- El nivel 2 reutiliza la misma camara y el mismo puzzle que el nivel 1 (cambian atmosfera, trampas y jefe).
+- El resaltado por Material Parameter Collection no filtra por hechizo (un color distinto por tecla, pero afecta a todo
+  lo que lee el MPC) y la cerradura no lo usa.
+- Carteles 3D bilingues fijos (no cambian con el idioma); combos de Opciones sin traducir.
+- ABP_Jugador no tiene animacion de salto/caida/muerte; ABP_Enemigo sin animacion de ataque.
+- La tecla O se lee por sondeo en Tick (no es Input Action).
+- Assets de terceros del proyecto base: la musica de la pelicula, los sonidos de hechizo originales y las fotos del menu
+  se reemplazaron por audio sintetizado propio (Musica_Castillo, Flipendo, Alohomora, sectumsempra) y una captura propia
+  del nivel (fondo_castillo). El grupo debe confirmar que el resto (Polyart, MageBundleSamples, Motifect, FreeAnimationLibrary,
+  Fab) cumple la regla "Fab / propios / Models Resource".
+- Duracion: un bot con la ruta conocida completo el nivel 1 en ~35 s; el minimo de 2 min para un jugador nuevo es una
+  estimacion (debe descubrir la cerradura, el salto al brasero 1 y las filas de pinchos), no una medicion con humanos.
+- La utilidad de agacharse es esquivar el proyectil de la lanzadora y los disparos; no hay un paso bajo dedicado.
+
+==========================================================================
+5. NOTAS DE ENTREGA
+==========================================================================
+- Antes de comprimir se retiro Plugins/UnrealMCP, .mcp.json y la entrada UnrealMCP del .uproject (herramienta de
+  desarrollo, el juego no depende de ella).
+- Se eliminaron del proyecto plantillas y niveles sin uso (Variant_*, LevelPrototyping salvo lo que usa el nivel original, demos).
+- Reparto por integrante: completar por el grupo (cada integrante debe poder defender las decisiones; ver PDF de defensa).
