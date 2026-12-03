@@ -6,13 +6,16 @@ Archivo de entrega: TPX_GrupoNN.zip (File > Zip Project) + build + este document
 1. COMO PROBARLO
 ==========================================================================
 Mapa inicial: /Game/Parcial2/MenuInicial/MenuInicial
-Controles: WASD mover | Ctrl agacharse (mas lento, esquiva el proyectil de la lanzadora) |
+Controles: WASD mover | Raton camara | Espacio saltar | Ctrl agacharse (mas lento, cruza el nicho bajo y esquiva proyectiles) |
            1 Flipendo | 2 Rictusempra | 3 Alohomora (mantener = resalta objetivos por MPC; la cerradura del pasillo
            inicial bloquea el paso hasta lanzarlo) |
            O abre Opciones dentro del nivel | Libro (acercarse): guardar / cargar.
 Niveles: nivel4-2 (nivel 1), Nivel_Basilisco (nivel 2 con jefe), nivel4-0 (nivel original donde tambien se puede perder).
 Cheat: boton "Selector de niveles (truco)" del menu abre cualquiera de los tres.
-Tiempo limite por dificultad (DT_Dificultad): Facil 300 s, Normal 240 s, Dificil 180 s.
+Tiempo limite por dificultad (DT_Dificultad): Facil 360 s, Normal 300 s, Dificil 240 s.
+Ruta nivel 1: cerradura (3) -> patio de 3 braseros (1) -> 3 tortugas (2 y luego 1 hasta las zonas) -> nicho bajo (Ctrl)
+           -> pinchos, lanzadora, pendulo, columnas que caen y enemigo -> sala final con 3 braseros mas -> salida.
+Ruta nivel 2: cerradura -> 3 tortugas -> nicho -> cinematica -> arena: ritual de 3 braseros frente al jefe (3 fases).
 
 ==========================================================================
 2. REGLAS DURAS
@@ -50,29 +53,39 @@ Items/BP_Proyectil, BP_RanaChocolate  Proyectil / rana de chocolate (cura 30).
 Trampas .................. TrampaFija (pinchos), BP_TrampaLanzadora (spawnea proyectiles), BP_TrampaPendulo (movil),
                           BP_TrampaCaida (columna que cae).
 Puzzle/BP_Basilisco ...... Jefe: serpiente de 10 segmentos de columna del kit de castillo (material M_Basilisco) que ondula
-                          en Tick. Fase 1 y fase 2 (50 % de vida: el ritual se rompe y dispara en abanico). Su vida baja
-                          cuando el jugador completa el ritual de las 3 zonas (pelea tipo puzzle).
+                          en Tick. Fase 1, fase 2 (50 % de vida: el ritual se rompe y dispara en abanico) y fase 3
+                          (25 %: el ritual se rompe otra vez). Su vida baja solo cuando el jugador completa el ritual de
+                          las 3 zonas y esta a la vista del jefe (pelea tipo puzzle).
+Parcial2/escenario/SM_PisoPiedra  Malla propia (caja 1000x1000x50 hecha desde cero) que reemplaza al piso de plantilla del
+                          motor, a los muros invisibles y a los cubos del motor del nivel original.
 Cinematica/LS_Basilisco .. Level Sequence de 8 s: 2 cortes de camara, fundidos, personaje animado, musica.
 Material dinamico ........ I_RectuSembra: la tortuga vulnerable parpadea 3 s antes de volver a su material.
 
 ==========================================================================
 4. LIMITACIONES CONOCIDAS (honestas)
 ==========================================================================
-- No hay modelo de basilisco en Fab/Models Resource a disposicion: el jefe es una serpiente de piedra armada con piezas
-  del kit de castillo.
-- El nivel 2 reutiliza la misma camara y el mismo puzzle que el nivel 1 (cambian atmosfera, trampas y jefe).
-- El resaltado por Material Parameter Collection no filtra por hechizo (un color distinto por tecla, pero afecta a todo
-  lo que lee el MPC) y la cerradura no lo usa.
-- Carteles 3D bilingues fijos (no cambian con el idioma); combos de Opciones sin traducir.
-- ABP_Jugador no tiene animacion de salto/caida/muerte; ABP_Enemigo sin animacion de ataque.
-- La tecla O se lee por sondeo en Tick (no es Input Action).
+- No hay modelos de basilisco, tortuga ni rana permitidos en el proyecto (se revisaron todas las mallas esqueleticas y
+  estaticas de los packs presentes: Polyart, MageBundle y FreeAnimationLibrary son humanoides; el dragon de ControlRig es
+  contenido del motor). El jefe es una serpiente de piedra armada con piezas del kit de castillo y animada por codigo:
+  NO tiene malla esqueletica, asi que ABP_Basilisco no corre. La tortuga es una columna y la rana una pieza azul del kit.
+- Los dos niveles comparten la planta del kit; se distinguen por contenido: nivel 1 con braseros, 3 tortugas, nicho bajo
+  y segundo puzzle; nivel 2 con 3 tortugas y el ritual del jefe de 3 fases en la arena.
+- El nivel original (nivel4-0) conserva su estetica heredada (carteles rosados del tutorial, materiales de color plano).
+- WorldGridMaterial solo aparece en los brushes de volumenes de los mapas (no se renderizan).
+- Resaltado por Material Parameter Collection: un parametro y un color por hechizo (1 azul braseros, 2 rojo tortuga,
+  3 amarillo cerradura); cada hechizo resalta solo sus objetivos.
+- Agacharse: hay un nicho bajo (rana al fondo) que solo se cruza agachado, ademas de esquivar proyectiles.
+- Jefe: usa BPC_HealthComponent; ritual de 3 braseros + estar a la vista del jefe para danarlo; ataques directo y
+  "lluvia" (fase 1) y abanico (fase 2). El jefe se anima por codigo (sin Anim Blueprint con animaciones de pack).
+- Animaciones: ABP_Jugador con salto/caida y muerte; el enemigo tiene montage de ataque generico (AM_Enemigo_Ataque).
+- Carteles 3D (BP_CartelTraducible) y combos de Opciones se traducen con el idioma. La tecla O es Input Action.
+- Fondo del menu: se retoco la captura para quitar una pieza rosa; queda una mancha oscura.
 - Assets de terceros del proyecto base: la musica de la pelicula, los sonidos de hechizo originales y las fotos del menu
-  se reemplazaron por audio sintetizado propio (Musica_Castillo, Flipendo, Alohomora, sectumsempra) y una captura propia
-  del nivel (fondo_castillo). El grupo debe confirmar que el resto (Polyart, MageBundleSamples, Motifect, FreeAnimationLibrary,
-  Fab) cumple la regla "Fab / propios / Models Resource".
-- Duracion: un bot con la ruta conocida completo el nivel 1 en ~35 s; el minimo de 2 min para un jugador nuevo es una
-  estimacion (debe descubrir la cerradura, el salto al brasero 1 y las filas de pinchos), no una medicion con humanos.
-- La utilidad de agacharse es esquivar el proyectil de la lanzadora y los disparos; no hay un paso bajo dedicado.
+  se reemplazaron por audio sintetizado propio y una captura propia del nivel. El grupo debe confirmar que el resto
+  (Polyart, MageBundleSamples, FreeAnimationLibrary) cumple la regla "Fab / propios / Models Resource".
+- Duracion: un bot que CAMINA (sin teletransportes, 1 s por hechizo) completa el nivel 1 en 149,6 s y el nivel 2 en
+  158 s, ambos con VICTORIA en Normal (limite 300 s). NO se midio con humanos: un novato tardara mas; verificar con
+  alguien que no conozca los niveles (en Facil el limite es 360 s).
 
 ==========================================================================
 5. NOTAS DE ENTREGA
@@ -81,3 +94,39 @@ Material dinamico ........ I_RectuSembra: la tortuga vulnerable parpadea 3 s ant
   desarrollo, el juego no depende de ella).
 - Se eliminaron del proyecto plantillas y niveles sin uso (Variant_*, LevelPrototyping salvo lo que usa el nivel original, demos).
 - Reparto por integrante: completar por el grupo (cada integrante debe poder defender las decisiones; ver PDF de defensa).
+
+==========================================================================
+6. AUDITORIA FINAL (cambios y mediciones)
+==========================================================================
+- Daltonismo: WBP_Opciones.AplicarDaltonismo tenia los 4 nodos en NormalVision (no hacia nada). Ahora 1 Deuteranope,
+  2 Protanope, 3 Tritanope (con correccion), 0 normal.
+- BPC_SpellComponent.ApplySpell(Nombre, Objetivo) ahora aplica el hechizo (Flipendo / Rictusempra / Alohomora por
+  interfaces, Flipendo golpea al enemigo) ademas de avisar a la UI; se borro la cadena duplicada del personaje.
+- Zonas: BP_ZonaObjetivo y BP_ZonaTortuga fijan el Trigger a 110x110x300 en BeginPlay (las zonas R1 y R3 del ritual se
+  solapaban y un brasero contaba doble).
+- Jefe rebalanceado: cadencia fase 1 4,0 s, fase 2 3,5 s, lluvia fase 2 cada 4 s, dano por segundo 12.
+- Anti-atasco: Rictusempra (2) sobre un brasero lo devuelve a su posicion inicial (I_Flipendo.VolverAlInicio).
+- Ambiente: SpawnSound2D -> AmbienteComp con volumen Maestro x Efectos (antes warning de sonido huerfano).
+- Se borro el CreateWidget tactil del template en BP_ThirdPersonPlayerController.
+- Creditos sin Motifect. Motifect (Content/Fab y Content/fbx) se borro con el editor tras comprobar que no tenia
+  referencias; tambien M_Rojo, BP_A_DM (sin referencias) y los __ExternalActors__ huerfanos de un mapa inexistente.
+- Comentarios de documentacion (NodeComment) en 48 Blueprints.
+
+CIERRE (validacion final):
+- Duracion: nivel 1 alargado con el puzzle de 3 tortugas; jefe con 3.a fase; DT_Dificultad 360/300/240 s. Bot que
+  camina: nivel 1 149,6 s (vida 70, sobran 141 s), nivel 2 158 s (vida 40, jefe Vida 0 en fase 3).
+- Teclas reales de Windows (SendInput) en el juego standalone (-game): W/S, raton, 1, 2, 3, Ctrl, Espacio, O y clics
+  del menu/Opciones/Libro responden.
+- Opciones en standalone: resolucion 1280x720 -> 1600x900 -> 1280x720 (tamano real de la ventana) y VSync
+  r.VSync 0 -> 1 -> 0 (LastSetBy GameSetting); ES/EN instantaneo.
+- BP_TrampaCaida: aplicaba dano en cada Hit tambien ya caida (rozarla mataba). Ahora dana UNA vez (variable DanoHecho)
+  y queda como obstaculo; probado en PIE (100 -> 85 y se mantiene).
+- Pendulo 1 del nivel 1 corrido de x=1300 a x=1100 (golpeaba donde se lanza Alohomora).
+- Pisos de plantilla del motor, muros invisibles y cubos del motor del nivel original -> malla propia SM_PisoPiedra
+  (misma caja de colision; diferencia de bounds 0).
+- Warnings: CrowdManagerClass=None en DefaultEngine.ini elimina LogCrowdFollowing; PIE de los 3 niveles sin warnings.
+- Derrota por vida y por tiempo + Reiniciar probadas en los 3 niveles; 5 ranuras de guardado ida y vuelta.
+- Arranque limpio sin plugin (UnrealEditor-Cmd -nullrhi): 442 assets, 52 Blueprints compilados, 0 fallos,
+  MapCheck 0 errores / 0 advertencias. Escaneo binario: 0 Delay, 0 nodos latentes, Level Blueprints vacios,
+  CreateWidget solo en HUD y menu, sin Source/Plugins.
+- Sin validar: duracion con jugadores humanos reales; build empaquetado (se probo con UnrealEditor.exe -game).
