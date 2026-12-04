@@ -270,3 +270,97 @@ Ajuste de tamanos, color, placas y apoyo en el piso (2026-12-04, sin plugin, .up
   teclado reales en nivel 2: Alohomora abre la puerta, se ven las placas de tortugas con su runa celeste, las
   tortugas apoyadas en el piso, la rana en el piso (el jugador incluso sube sobre una tortuga dormida: su colision
   ahora mide 32 cm) y el log del juego sin errores. Sigue sin verse el jefe en el .exe (solo en PIE del editor).
+
+==========================================================================
+8. UI Y SONIDO (Fab)
+==========================================================================
+Fuentes (las tres son gratuitas en Fab, Fab Standard License; solo se usaron los archivos descargados):
+- Interfaz: "GUI Parts" por PONETI - https://www.fab.com/listings/695e149d-93e3-42bb-b021-4f1bbf6eac2a
+  13 PNG usados (botones, marcos, barras, casillas) en Content/Parcial2/UI/Fab_GUI (T_GUI_*), achicados a <=1024 px,
+  sin mipmaps, grupo UI.
+- Sonidos de interfaz: "UI Medieval-Free" por Tonefirst - https://www.fab.com/listings/e5d59de5-bf73-49b2-a8d4-7facc261316a
+- Sonidos de juego: "50 Free Game Sounds Pack" por PlaceHolder Inc - https://www.fab.com/listings/b8cc7270-5e0c-4ef7-a277-6a1d4b69358d
+  Todos los WAV se pasaron a mono 16 bit 32 kHz, recortados y normalizados; el loop de viento del castillo a 22 kHz mono
+  (24 s) con fundido para que el loop no haga click. 41 sonidos usados (2,2 MB) + 1,0 MB de texturas de UI; los
+  sonidos propios reemplazados pesaban 2,1 MB. Carpeta Content/Parcial2/Audios/Fab_SFX.
+  Los hechizos no tienen pack propio de magia: Flipendo, Rictusempra y Alohomora son MEZCLAS de 2 sonidos de estos
+  packs (whoosh + interfaz magica, coleccionable + whoosh de fuego, interfaz magica + boton "launch").
+Los sonidos sintetizados propios que habia antes (SFX_* y los 3 hechizos) se reemplazaron por los de Fab
+(consolidando referencias, sin redirectores). La musica del castillo sigue siendo propia.
+
+UI (todos los widgets: menu principal con dificultad / como jugar / creditos / selector de niveles, Opciones, Libro
+con sus 5 ranuras, Fin de juego y HUD):
+- Botones 9-slice (Draw As Box): normal, hover (marco plateado y mas claro), presionado (mas oscuro y el texto baja
+  3 px) y deshabilitado (gris, p.ej. "Guardar" del Libro abierto desde el menu). Texto dorado con sombra.
+- Paneles medievales detras de cada pantalla y cartel para los titulos; combos con barra oscura (se mantuvo el texto
+  blanco sobre fondo oscuro del arreglo de contraste), casilla con iconos tilde / cruz, sliders con barra roja.
+- HUD: barra de vida con Hp_line + marco Hp_frame (la logica SetPercent no cambio).
+- Responsiva: escala DPI por el lado mas corto (DefaultEngine.ini, UserInterfaceSettings, 1080 px = 1.0) y todos los
+  elementos que estaban anclados arriba-izquierda con pixeles fijos se re-anclaron al centro (o centro-arriba en los
+  paneles del menu). Probado en el juego (-game) en 800x600, 1024x768, 1280x720, 1600x900, 1920x1080 y 1920x810
+  (misma proporcion 21:9 que 2560x1080; el monitor de prueba es 1920x1080 y no permite una ventana de 2560), en
+  espanol e ingles: nada se sale de pantalla ni se pisa.
+- Sonidos de UI por estilo de Slate: hover en todos los botones; al presionar: abrir panel (Jugar, Cargar, Como
+  jugar, Creditos, Opciones, Niveles), iniciar (dificultad, niveles, Reiniciar), cerrar/volver, cancelar (Salir,
+  Menu), confirmar (Guardar/Cargar del Libro), pestana (idioma); casilla on/off; abrir combo.
+- Volumen: los sonidos de juego ya usaban Maestro x Efectos (BP_GI_Juego.SFX). Los sonidos que no pasan por ahi
+  (UI e hechizos) usan la clase SC_UI y el mix SMX_Volumen; BP_GI_Juego.AplicarMezcla aplica Maestro x Efectos
+  a esa clase (se llama al iniciar cada nivel). BP_GI_Juego.SFX ahora varia tono (0,93-1,07) y volumen (0,85-1) en
+  cada disparo y usa atenuacion 3D (SA_Efectos3D, 4 m -> 36 m) cuando recibe una posicion; sin posicion suena 2D.
+
+Sonido por mecanica (asset Fab_SFX <- archivo original):
+  Hover / confirmar / cancelar ............. UI_Hover, UI_Confirmar, UI_Cancelar (Tonefirst)
+  Abrir / cerrar panel / iniciar partida .... UI_MenuAbrir, UI_MenuCerrar (ScrollMenu), UI_Iniciar (ButtonLaunch)
+  Idioma, combo / casilla on-off ............ UI_Pestana (TabSwitch) / UI_SwitchOn, UI_SwitchOff
+  Victoria / derrota ........................ SFX_Victoria (QuestComplete) / SFX_Derrota (NotifError)
+  Hechizos 1/2/3 ............................ SFX_Hechizo_Flipendo / _Rictusempra / _Alohomora (mezclas)
+  Empujar brasero / tortuga ................. SFX_EmpujeBrasero (Shield Metal Impact) / SFX_EmpujeTortuga (Rock Impact 37)
+  Brasero vuelve a su lugar ................. SFX_Regreso (Special Collectible 9-1, tono 0,75)
+  Tortuga golpeada (Rictusempra) ............ SFX_Tortuga (Shield Wood Impact)
+  Cerradura (Alohomora) ..................... SFX_Candado (Draw Weapon Metal) + chispas (antes no tenia sonido)
+  Zona activada / desactivada ............... SFX_Zona (Magical Interface 5-1) / SFX_Zona_Sale (SwitchOff grave)
+  Puerta ................................... SFX_Puerta (Wood and Door Creak)
+  Libro .................................... SFX_Libro (Book Page)
+  Rana de chocolate / curacion .............. SFX_Rana (Special Collectible 26-1) / SFX_Curacion (XPGain)
+  Dano al jugador .......................... SFX_Dano (Punch)  [antes sonaba un hechizo]
+  Salto / aterrizaje / agacharse ............ SFX_Salto (Wood Move) / SFX_Aterrizaje (Wood 14-8) / SFX_Agacharse (Bag Handle)
+                                             [antes el salto usaba el sonido de agacharse y agacharse no sonaba]
+  Enemigo golpeado / muere .................. SFX_ImpactoEnemigo (Hit Generic 2-1) / SFX_MuerteEnemigo (Zombie Short)
+  Lanzadora de proyectiles .................. SFX_Disparo (Fire Whoosh)
+  Pinchos .................................. SFX_Pincho (Stab)
+  Pendulo oscila / golpea ................... SFX_Pendulo (Whoosh 4-1) / SFX_PenduloGolpe (Hit Generic 5-1)
+  Columna que cae: cruje / impacta .......... SFX_ColumnaCruje (Rock Impact 11) / SFX_JefeGolpe (Rock Large Debris)
+  Jefe: rugido / disparo / muerte ........... SFX_Jefe (Creature) / SFX_JefeDisparo (Fire Whoosh grave) / SFX_JefeHerido
+                                             (Creature agudo + chispas + sacudida; esa cadena estaba desconectada y
+                                             la muerte del jefe no sonaba)
+  Ambiente del nivel ........................ SFX_Ambiente (Ambient Wind Loop, 24 s en loop)
+  Musica ................................... Musica_Castillo (propia, sin cambios)
+
+Verificacion (2026-12-04, sin plugin, .uproject igual a HEAD):
+- Arranque headless: 1265 assets cargados, 80 Blueprints compilados, 0 fallos; Map Check 0 errores / 0 advertencias en
+  los 4 mapas. Escaneo binario: 0 Delay / nodos latentes en assets propios; Level Blueprints sin nodos.
+- UI en el juego (-game) en 6 tamanos de ventana, ES y EN (capturas). Sonidos de UI comprobados con au.debug.sounds:
+  hover, abrir/cerrar panel, iniciar, idioma, casilla on/off, abrir combo.
+- Sonidos de juego comprobados con au.DumpActiveSounds durante las corridas del bot (nivel 1 y 2): ambiente, musica,
+  dano, curacion, rana, empujes, tortuga, cerradura, zonas, puerta, pinchos, pendulo (oscila y golpea), lanzadora,
+  impacto/muerte de enemigo, jefe (rugido y disparo), victoria.
+- Bot que camina, Normal: nivel 1 VICTORIA 149,3 s (vida 70). Nivel 2: 2 VICTORIAS sin herramientas de medicion
+  (183,4 s vida 52; 191,3 s vida 41). En otras 3 corridas el bot murio a los 85-93 s frente al enemigo de la entrada
+  de la arena (paso "matar enemigo": se queda quieto tirando Flipendo mientras le disparan); dos de esas corridas
+  tenian el sondeo de sonidos cada 0,5-2 s, que traba el juego, y una no.
+
+Limitaciones honestas:
+- NO hay pack de magia de Fab descargado: los hechizos son mezclas de sonidos genericos de los packs.
+- Mover un slider no suena (Slate no tiene sonido para sliders); elegir una opcion de un combo tampoco (el sonido de
+  "cambio de seleccion" sonaba al abrir Opciones porque el Blueprint carga los valores; se quito).
+- No probado en 2560x1080 real (el monitor de prueba es 1920x1080): se probo 1920x810, que da el mismo layout.
+- No se escucho a una persona jugando: la mezcla (volumenes relativos) se ajusto por normalizacion, no a oido.
+- Los sonidos de salto, aterrizaje, agacharse, hechizos y muerte del jefe estan cableados y compilados pero el bot no
+  los dispara (no usa las teclas ni salta y el sondeo no llego a la muerte del jefe): no se verificaron sonando.
+- El combo de resolucion en -game muestra la resolucion guardada en GameUserSettings, no la de la linea de comandos.
+- Build empaquetado RECOCIDO con estos cambios (817 paquetes cocinados, 0 errores/advertencias de cook). Probado el .exe con raton/teclado reales:
+  menu, dificultad, creditos (texto nuevo con los 3 packs), opciones (ingles al instante), nivel 1 con HUD nuevo, mantener 3 (resalte),
+  lanzar Alohomora (la cerradura abre), salto, agacharse y Opciones dentro del nivel; log del juego sin errores. Los sonidos NO se
+  escucharon (solo se verifico por logs de la sesion de editor); el jefe y las fases 2/3 se vieron antes (ajuste anterior), no en esta ronda.
+- Bot del nivel 2 sin sondeo de sonidos (3 corridas del autor, Normal): 2 victorias (191,9 s vida 40; 205,5 s vida 36) y 1 derrota a los 82 s en
+  la entrada de la arena (mismo paso 'matar enemigo' en que el bot se queda quieto). Con las del agente sin sondeo: 4 de 5, igual que antes.
