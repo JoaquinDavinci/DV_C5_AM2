@@ -38,7 +38,7 @@ Health/BPC_HealthComponent  HealthComponent: ApplyDamage / Heal / ResetHealth (j
 SpellComponente/BPC_SpellComponent  ApplySpell(Flipendo/Rictusempra/Alohomora); la UI muestra el hechizo activo.
 ThirdPerson/BP_ThirdPersonCharacter  Movimiento, agacharse, hechizos por line trace + interfaces, tiempo, dano con i-frames,
                           curacion, guardado/restauracion, tecla O (Opciones).
-Anim/ABP_Jugador, ABP_Enemigo, ABP_Basilisco  Un Anim Instance por personaje.
+Anim/ABP_Jugador, ABP_Enemigo, ABP_Basilisco, ABP_Tortuga, ABP_Rana  Un Anim Instance por personaje.
 Core/BP_HUD_Juego + UI/WBP_HUD_Juego  Vida, tiempo, hechizo, objetivo.
 UI/WBP_FinJuego .......... Victoria / Derrota con Reiniciar y Menu.
 UI/WBP_MenuPrincipal ..... Jugar>Dificultad, Cargar, Como jugar, Creditos, Opciones, Niveles (truco), Salir.
@@ -52,22 +52,21 @@ IA_V2/BP_Enemy + AIC_Enemy2 + BT_Enemy  Patrulla por waypoints, dispara a distan
 Items/BP_Proyectil, BP_RanaChocolate  Proyectil / rana de chocolate (cura 30).
 Trampas .................. TrampaFija (pinchos), BP_TrampaLanzadora (spawnea proyectiles), BP_TrampaPendulo (movil),
                           BP_TrampaCaida (columna que cae).
-Puzzle/BP_Basilisco ...... Jefe: serpiente de 10 segmentos de columna del kit de castillo (material M_Basilisco) que ondula
-                          en Tick. Fase 1, fase 2 (50 % de vida: el ritual se rompe y dispara en abanico) y fase 3
+Puzzle/BP_Basilisco ...... Jefe: reptil esqueletico de Fab (SK_Reptile, componente Reptil) con ABP_Basilisco (ver seccion
+                          FAB / ASSETS DE TERCEROS). Fase 1, fase 2 (50 % de vida: el ritual se rompe y dispara en abanico) y fase 3
                           (25 %: el ritual se rompe otra vez). Su vida baja solo cuando el jugador completa el ritual de
                           las 3 zonas y esta a la vista del jefe (pelea tipo puzzle).
 Parcial2/escenario/SM_PisoPiedra  Malla propia (caja 1000x1000x50 hecha desde cero) que reemplaza al piso de plantilla del
                           motor, a los muros invisibles y a los cubos del motor del nivel original.
 Cinematica/LS_Basilisco .. Level Sequence de 8 s: 2 cortes de camara, fundidos, personaje animado, musica.
-Material dinamico ........ I_RectuSembra: la tortuga vulnerable parpadea 3 s antes de volver a su material.
+Material dinamico ........ I_RectuSembra: la tortuga vulnerable cambia de color y parpadea 3 s antes de volver a su
+                          material. BP_Basilisco: color por fase y parpadeo al recibir dano. BP_RanaChocolate: chocolate.
 
 ==========================================================================
 4. LIMITACIONES CONOCIDAS (honestas)
 ==========================================================================
-- No hay modelos de basilisco, tortuga ni rana permitidos en el proyecto (se revisaron todas las mallas esqueleticas y
-  estaticas de los packs presentes: Polyart, MageBundle y FreeAnimationLibrary son humanoides; el dragon de ControlRig es
-  contenido del motor). El jefe es una serpiente de piedra armada con piezas del kit de castillo y animada por codigo:
-  NO tiene malla esqueletica, asi que ABP_Basilisco no corre. La tortuga es una columna y la rana una pieza azul del kit.
+- (Superado por la seccion 7) Antes no habia modelos de basilisco, tortuga ni rana; ahora se usan tres modelos de Fab
+  con malla esqueletica y Anim Blueprint propio (ABP_Basilisco, ABP_Tortuga, ABP_Rana).
 - Los dos niveles comparten la planta del kit; se distinguen por contenido: nivel 1 con braseros, 3 tortugas, nicho bajo
   y segundo puzzle; nivel 2 con 3 tortugas y el ritual del jefe de 3 fases en la arena.
 - El nivel original (nivel4-0) conserva su estetica heredada (carteles rosados del tutorial, materiales de color plano).
@@ -76,7 +75,7 @@ Material dinamico ........ I_RectuSembra: la tortuga vulnerable parpadea 3 s ant
   3 amarillo cerradura); cada hechizo resalta solo sus objetivos.
 - Agacharse: hay un nicho bajo (rana al fondo) que solo se cruza agachado, ademas de esquivar proyectiles.
 - Jefe: usa BPC_HealthComponent; ritual de 3 braseros + estar a la vista del jefe para danarlo; ataques directo y
-  "lluvia" (fase 1) y abanico (fase 2). El jefe se anima por codigo (sin Anim Blueprint con animaciones de pack).
+  "lluvia" (fase 1) y abanico (fase 2). Animaciones del jefe: retarget de animaciones del maniqui (ver seccion 7).
   Rebalanceado en el FIX 4 (ver abajo); la dificultad solo se midio con un bot, no con personas.
 - Animaciones: ABP_Jugador con salto/caida y muerte; el enemigo tiene montage de ataque generico (AM_Enemigo_Ataque).
 - Carteles 3D (BP_CartelTraducible) y combos de Opciones se traducen con el idioma. La tecla O es Input Action.
@@ -176,3 +175,59 @@ FIX 4 (cierre de los puntos abiertos de la validacion 3):
 - Reglas duras re-verificadas por escaneo binario: 0 Delay/nodos latentes en assets propios, Level Blueprints sin
   nodos, CreateWidget solo en HUD/menu, sin Source ni Plugins, .uproject igual a HEAD.
 - Sin validar: dificultad y duracion con jugadores humanos; build empaquetado.
+
+==========================================================================
+7. FAB / ASSETS DE TERCEROS (criaturas)
+==========================================================================
+Unicos assets visuales nuevos; los tres vienen de Fab. Carpeta: Content/Parcial2/Fab_Criaturas/{Jefe,Tortuga,Rana,Materiales}.
+- Jefe (basilisco): "Reptile" por May3d - Fab Standard License
+  https://www.fab.com/listings/c9e334bc-3453-425a-a556-a9de07f5d4cf
+- Tortuga: tortuga marina del pack "Free Sea Animals" por Vuena - CC0
+  https://www.fab.com/listings/7c41c827-c693-409c-b20a-ea22599bfdc0
+- Rana: "BIPED FROG" por SR_BODINHO - licencia personal gratuita de Fab
+  https://www.fab.com/listings/71a3edad-df2d-414f-beba-a3e97ce7e0c4
+Creditos del menu (DT_Textos TxtCreditos, ES y EN) nombran a los tres autores.
+
+Que se hizo:
+- Importacion FBX como SkeletalMesh + Skeleton + PhysicsAsset + animaciones, texturas propias del modelo (las del
+  reptil se redujeron de 4096 a 2048). Material maestro propio M_Fab_Criatura (BaseTex, Tint, TintMezcla, Brillo
+  emisivo para el parpadeo, ORM, normal) e instancias MI_Reptile_Cuerpo/Ojos, MI_TortugaMarina, MI_RanaChocolate/Ojos.
+- JEFE (BP_Basilisco): se reemplazaron las 10 columnas por el componente Reptil (SK_Reptile, escala 2.6, sin
+  colision; la colision y toda la logica previa siguen: HealthComponent, 3 fases, ritual, proyectiles, cinematica,
+  HUD "Basilisco - Fase N - Vida X"). ABP_Basilisco corre de verdad: idle / caminar izq-der segun el paseo lateral
+  (+-180 uu, agregado para que camine) y slot DefaultSlot para ataque (al disparar) y golpe (al recibir dano).
+  Muerte con animacion (cae hacia el jugador) y la VICTORIA se muestra 2,5 s despues (acumulador en Tick, sin Delay).
+  Color por fase con Material Instance Dynamic: verde (fase 1), naranja (fase 2), rojo (fase 3); parpadea 0,3 s
+  al recibir dano. Cadencia y dano del jefe sin cambios.
+  Animaciones: el reptil usa el esqueleto de Epic, asi que son RETARGET (IK Rig + IK Retargeter propios) de las
+  animaciones del maniqui del proyecto: MM_Idle, MF_Unarmed_Walk_Fwd/Left/Right, MM_Attack_01, MM_HitReact (rifle),
+  MM_Death_Back_01 -> AN_Jefe_*. El modelo no trae animaciones propias.
+- TORTUGA (I_RectuSembra): malla esqueletica SK_TortugaMarina con ABP_Tortuga usando SUS animaciones (idle, walk al
+  ser empujada segun la velocidad fisica, sleep cuando no es vulnerable, hit montage al recibir Rictusempra).
+  Rictusempra la vuelve rosa (MID Tint) y parpadea los ultimos segundos; la tecla 2 la resalta en rojo por MPC
+  (overlay). Sigue empujable con Flipendo y cuenta en las zonas (>=3). El Cube original queda como colision invisible
+  (caja de ~150 cm de alto para que el line trace del hechizo la alcance) y no bloquea la camara.
+- RANA (BP_RanaChocolate): SK_RanaBipeda con ABP_Rana (idle / correr segun el giro, animaciones propias del modelo)
+  y material chocolate. Sigue curando 30, con su sonido y chispas, y se destruye al tocarla.
+
+Limitaciones honestas:
+- Golpe del jefe = HitReact de rifle retargeteado (no hay hit react sin arma en el proyecto); el reptil camina como
+  humanoide porque las animaciones son del maniqui.
+- Las animaciones de la rana vienen giradas 90 grados en el FBX: se corrigio rotando el componente (roll 90).
+- La colision de la tortuga es una caja invisible, no la forma exacta del caparazon.
+- Las animaciones del modelo de la rana incluyen dos clips de 1 frame (Layer0 / Layer0_002) que no se usan.
+
+Verificacion (2026-12-04, sin plugin, .uproject igual a HEAD):
+- Arranque headless: 1224 assets cargados, 80 Blueprints compilados, 0 fallos; Map Check 0 errores / 0 advertencias
+  en los 4 mapas.
+- Escaneo binario: 0 Delay / nodos latentes en assets propios (nuevos y modificados), Level Blueprints sin nodos.
+- PIE: tortugas (dormida, golpe rosa, parpadeo, resalte rojo tecla 2, empuje con caminata), rana (corre, cura 30 y
+  desaparece), jefe (verde/naranja/rojo por fase, parpadeo, golpe, muerte y VICTORIA) vistos en capturas.
+- Bot que camina, Normal: nivel 1 VICTORIA 149,6 s (vida 70); nivel 2 VICTORIA, jefe muerto a los 179,8 s (vida 61);
+  0 'Accessed None' / errores en el log de las corridas. Una sola corrida por nivel tras este cambio.
+- Build empaquetado (RunUAT BuildCookRun, Win64 Development, 783 paquetes, 0 errores de cook): probado con raton y
+  teclado reales hasta cargar menu, nivel 1 y nivel 2 (arena del jefe, HUD "Basilisco - Fase 1 - Vida 100") con 0 errores
+  y 0 advertencias en el log. Ese build detecto un fallo que el editor ocultaba: los materiales de resalte M_Resalte_*
+  (overlay de la tecla de hechizo) no tenian marcado "Used with Skeletal Mesh" y no se verian sobre la tortuga; se marco
+  el flag en los tres materiales y la advertencia desaparecio. NO probado en el build empaquetado: ver a las criaturas
+  animadas (solo se vieron en PIE del editor), una victoria completa, guardar en el Libro ni el audio.
