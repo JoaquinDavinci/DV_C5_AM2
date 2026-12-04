@@ -192,29 +192,47 @@ Que se hizo:
 - Importacion FBX como SkeletalMesh + Skeleton + PhysicsAsset + animaciones, texturas propias del modelo (las del
   reptil se redujeron de 4096 a 2048). Material maestro propio M_Fab_Criatura (BaseTex, Tint, TintMezcla, Brillo
   emisivo para el parpadeo, ORM, normal) e instancias MI_Reptile_Cuerpo/Ojos, MI_TortugaMarina, MI_RanaChocolate/Ojos.
-- JEFE (BP_Basilisco): se reemplazaron las 10 columnas por el componente Reptil (SK_Reptile, escala 2.6, sin
-  colision; la colision y toda la logica previa siguen: HealthComponent, 3 fases, ritual, proyectiles, cinematica,
-  HUD "Basilisco - Fase N - Vida X"). ABP_Basilisco corre de verdad: idle / caminar izq-der segun el paseo lateral
+- JEFE (BP_Basilisco): se reemplazaron las 10 columnas por el componente Reptil (SK_Reptile, escala 1.75: ~2,7 m de
+  alto contra ~1,8 m del jugador, pies apoyados en el piso). Capsula "Colision" (r 55, 2,7 m, invisible) que solo
+  bloquea al Pawn: el jugador ya no lo atraviesa y no afecta trazas ni proyectiles. Toda la logica previa sigue:
+  HealthComponent, 3 fases, ritual, proyectiles, cinematica, HUD "Basilisco - Fase N - Vida X"). ABP_Basilisco corre de verdad: idle / caminar izq-der segun el paseo lateral
   (+-180 uu, agregado para que camine) y slot DefaultSlot para ataque (al disparar) y golpe (al recibir dano).
   Muerte con animacion (cae hacia el jugador) y la VICTORIA se muestra 2,5 s despues (acumulador en Tick, sin Delay).
-  Color por fase con Material Instance Dynamic: verde (fase 1), naranja (fase 2), rojo (fase 3); parpadea 0,3 s
-  al recibir dano. Cadencia y dano del jefe sin cambios.
+  Color por fase con Material Instance Dynamic: violeta (fase 1), ambar/naranja (fase 2), rojo (fase 3), elegidos
+  para contrastar con la luz verde de la arena. Material opaco sin metalico (antes el ORM metalico + emisivo alto
+  lo hacia ver translucido); emisivo de relleno 0,15 para que se lea en sombra; parpadeo 0,3 s al recibir dano
+  (emisivo 1,2 / 0). Cadencia y dano del jefe sin cambios.
   Animaciones: el reptil usa el esqueleto de Epic, asi que son RETARGET (IK Rig + IK Retargeter propios) de las
   animaciones del maniqui del proyecto: MM_Idle, MF_Unarmed_Walk_Fwd/Left/Right, MM_Attack_01, MM_HitReact (rifle),
   MM_Death_Back_01 -> AN_Jefe_*. El modelo no trae animaciones propias.
 - TORTUGA (I_RectuSembra): malla esqueletica SK_TortugaMarina con ABP_Tortuga usando SUS animaciones (idle, walk al
   ser empujada segun la velocidad fisica, sleep cuando no es vulnerable, hit montage al recibir Rictusempra).
   Rictusempra la vuelve rosa (MID Tint) y parpadea los ultimos segundos; la tecla 2 la resalta en rojo por MPC
-  (overlay). Sigue empujable con Flipendo y cuenta en las zonas (>=3). El Cube original queda como colision invisible
-  (caja de ~150 cm de alto para que el line trace del hechizo la alcance) y no bloquea la camara.
+  (overlay). Sigue empujable con Flipendo y cuenta en las zonas (>=3). Escala 1.15: ~94 cm de largo y ~32 cm de
+  alto, apoyada en el piso (dormida, rosa y empujada). El Cube original es su cuerpo fisico invisible del mismo
+  tamano (90x80x32 cm); una caja "BlancoHechizo" (solo canal Visibility, 158x140x142 cm, sin fisica ni overlaps)
+  permite que el line trace del hechizo, que sale a la altura del pecho, la siga alcanzando.
 - RANA (BP_RanaChocolate): SK_RanaBipeda con ABP_Rana (idle / correr segun el giro, animaciones propias del modelo)
-  y material chocolate. Sigue curando 30, con su sonido y chispas, y se destruye al tocarla.
+  y material chocolate. Escala 0.13: ~1,1 m de alto, con los pies en el piso (antes flotaba ~80 cm). Sigue curando
+  30, con su sonido y chispas, y se destruye al tocarla.
+- BP_Enemy (malla Polyart): la malla bajo 4 cm (Z -89 -> -93); los pies ahora tocan el piso.
+- ZONAS (BP_ZonaObjetivo / BP_ZonaTortuga): la base de neon (malla SM_ShowcasePlatform de Polyart, mas grande que la
+  zona real) se reemplazo por SM_PlacaZona, malla propia (placa redonda de 2,4 m con bisel, del tamano del Trigger),
+  y material propio M_PlacaZona: piedra del piso + runa emisiva que late suave. Una runa y un color por tipo, con
+  texturas propias T_ZonaRuna_*: braseros = llama naranja, tortugas = tortuga celeste, ritual = pentagrama rosa
+  (MI_ZonaBrasero, MI_ZonaTortuga, MI_ZonaRitual; las 3 placas del ritual usan MI_ZonaRitual en Nivel_Basilisco).
+  Cada grupo tiene un BP_CartelTraducible del mismo color (DT_Textos ES/EN: Cartel_ZonaBraseros, Cartel_ZonaTortugas,
+  Cartel_ZonaRitual): nivel 1 = 2 carteles de braseros + 1 de tortugas; nivel 2 = 1 de tortugas + 1 sobre el jefe
+  para el ritual. El resalte por MPC de las teclas 1/2/3 no cambio.
 
 Limitaciones honestas:
 - Golpe del jefe = HitReact de rifle retargeteado (no hay hit react sin arma en el proyecto); el reptil camina como
   humanoide porque las animaciones son del maniqui.
 - Las animaciones de la rana vienen giradas 90 grados en el FBX: se corrigio rotando el componente (roll 90).
-- La colision de la tortuga es una caja invisible, no la forma exacta del caparazon.
+- La colision de la tortuga es una caja invisible del tamano del caparazon, no su forma exacta; la caja del hechizo
+  es mas alta que la tortuga (necesario porque el hechizo apunta recto a la altura del pecho).
+- Bajo la luz verde de la arena el rojo de la fase 3 se ve rojo anaranjado; se distingue del ambar de la fase 2 pero
+  no tanto como el violeta de la fase 1.
 - Las animaciones del modelo de la rana incluyen dos clips de 1 frame (Layer0 / Layer0_002) que no se usan.
 
 Verificacion (2026-12-04, sin plugin, .uproject igual a HEAD):
@@ -222,7 +240,8 @@ Verificacion (2026-12-04, sin plugin, .uproject igual a HEAD):
   en los 4 mapas.
 - Escaneo binario: 0 Delay / nodos latentes en assets propios (nuevos y modificados), Level Blueprints sin nodos.
 - PIE: tortugas (dormida, golpe rosa, parpadeo, resalte rojo tecla 2, empuje con caminata), rana (corre, cura 30 y
-  desaparece), jefe (verde/naranja/rojo por fase, parpadeo, golpe, muerte y VICTORIA) vistos en capturas.
+  desaparece), jefe (colores por fase, parpadeo, golpe, muerte y VICTORIA) vistos en capturas (colores actuales:
+  ver el ajuste de abajo).
 - Bot que camina, Normal: nivel 1 VICTORIA 149,6 s (vida 70); nivel 2 VICTORIA, jefe muerto a los 179,8 s (vida 61);
   0 'Accessed None' / errores en el log de las corridas. Una sola corrida por nivel tras este cambio.
 - Build empaquetado (RunUAT BuildCookRun, Win64 Development, 783 paquetes, 0 errores de cook): probado con raton y
@@ -231,3 +250,23 @@ Verificacion (2026-12-04, sin plugin, .uproject igual a HEAD):
   (overlay de la tecla de hechizo) no tenian marcado "Used with Skeletal Mesh" y no se verian sobre la tortuga; se marco
   el flag en los tres materiales y la advertencia desaparecio. NO probado en el build empaquetado: ver a las criaturas
   animadas (solo se vieron en PIE del editor), una victoria completa, guardar en el Libro ni el audio.
+
+Ajuste de tamanos, color, placas y apoyo en el piso (2026-12-04, sin plugin, .uproject igual a HEAD):
+- Medido en PIE con huesos y traza al piso: jefe ~2,7 m (antes ~4,5 m), tortuga ~94 cm de largo (antes ~2,1 m),
+  rana ~1,1 m con los dedos a <1 cm del piso (antes flotaba 83 cm), enemigo con los pies a 0-4 cm (antes ~7 cm).
+- Arranque headless: 1230 assets, 80 Blueprints compilados, 0 fallos; Map Check 0/0 en los 4 mapas; escaneo binario
+  0 Delay / nodos latentes en assets propios; Level Blueprints sin nodos.
+- Un warning nuevo "GetSocketByName(None) ... Cuerpo" que aparecio al agregar la capsula del jefe se elimino
+  apagando el auto-weld de esa capsula; despues, 0 warnings / 'Accessed None' en el log de las corridas.
+- Bot que camina, Normal: nivel 1 VICTORIA 148,5 s (vida 85). Nivel 2: 4 VICTORIAS de 5 corridas (jefe muerto a
+  los 186,5 / 183,0 / 186,6 / 195,4 s, vida 46 / 28 / 28 / 42); en la corrida perdida el bot quedo trabado 20 s
+  caminando hacia el brasero R2 (camina en linea recta) y la fase 3 lo mato a los 208 s.
+- Una primera corrida del nivel 1 fallo porque la caja del hechizo de la tortuga era mas angosta que la colision
+  vieja y el bot, desviado 5 cm, no la alcanzaba: se ensancho a la huella de la colision anterior (158x140 cm) y
+  el nivel 1 volvio a ganar.
+- Material nuevo M_PlacaZona solo se usa en mallas estaticas (no overlay ni esqueletica): no necesita el flag
+  "Used with Skeletal Mesh".
+- Build empaquetado RECOCIDO tras este ajuste (787 paquetes, 0 errores ni advertencias de cook). Probado con raton y
+  teclado reales en nivel 2: Alohomora abre la puerta, se ven las placas de tortugas con su runa celeste, las
+  tortugas apoyadas en el piso, la rana en el piso (el jugador incluso sube sobre una tortuga dormida: su colision
+  ahora mide 32 cm) y el log del juego sin errores. Sigue sin verse el jefe en el .exe (solo en PIE del editor).
