@@ -77,15 +77,17 @@ Material dinamico ........ I_RectuSembra: la tortuga vulnerable parpadea 3 s ant
 - Agacharse: hay un nicho bajo (rana al fondo) que solo se cruza agachado, ademas de esquivar proyectiles.
 - Jefe: usa BPC_HealthComponent; ritual de 3 braseros + estar a la vista del jefe para danarlo; ataques directo y
   "lluvia" (fase 1) y abanico (fase 2). El jefe se anima por codigo (sin Anim Blueprint con animaciones de pack).
+  Rebalanceado en el FIX 4 (ver abajo); la dificultad solo se midio con un bot, no con personas.
 - Animaciones: ABP_Jugador con salto/caida y muerte; el enemigo tiene montage de ataque generico (AM_Enemigo_Ataque).
 - Carteles 3D (BP_CartelTraducible) y combos de Opciones se traducen con el idioma. La tecla O es Input Action.
 - Fondo del menu: se retoco la captura para quitar una pieza rosa; queda una mancha oscura.
 - Assets de terceros del proyecto base: la musica de la pelicula, los sonidos de hechizo originales y las fotos del menu
   se reemplazaron por audio sintetizado propio y una captura propia del nivel. El grupo debe confirmar que el resto
   (Polyart, MageBundleSamples, FreeAnimationLibrary) cumple la regla "Fab / propios / Models Resource".
-- Duracion: un bot que CAMINA (sin teletransportes, 1 s por hechizo) completa el nivel 1 en 149,6 s y el nivel 2 en
-  158 s, ambos con VICTORIA en Normal (limite 300 s). NO se midio con humanos: un novato tardara mas; verificar con
+- Duracion: un bot que CAMINA (sin teletransportes, 1 s por hechizo) completa el nivel 1 en 148-150 s y el nivel 2 en
+  158-203 s, con VICTORIA en Normal (limite 300 s). NO se midio con humanos: un novato tardara mas; verificar con
   alguien que no conozca los niveles (en Facil el limite es 360 s).
+- nivel4-0: al avanzar por el pasillo inicial (escalinatas y arco heredados) la camara se acorta en algunos tramos.
 
 ==========================================================================
 5. NOTAS DE ENTREGA
@@ -127,6 +129,50 @@ CIERRE (validacion final):
 - Warnings: CrowdManagerClass=None en DefaultEngine.ini elimina LogCrowdFollowing; PIE de los 3 niveles sin warnings.
 - Derrota por vida y por tiempo + Reiniciar probadas en los 3 niveles; 5 ranuras de guardado ida y vuelta.
 - Arranque limpio sin plugin (UnrealEditor-Cmd -nullrhi): 442 assets, 52 Blueprints compilados, 0 fallos,
-  MapCheck 0 errores / 0 advertencias. Escaneo binario: 0 Delay, 0 nodos latentes, Level Blueprints vacios,
+  MapCheck 0/0 (solo del mapa de arranque; ver VALIDACION 3). Escaneo binario: 0 Delay, 0 nodos latentes, Level Blueprints vacios,
   CreateWidget solo en HUD y menu, sin Source/Plugins.
 - Sin validar: duracion con jugadores humanos reales; build empaquetado (se probo con UnrealEditor.exe -game).
+
+VALIDACION 3 (re-hecha desde cero, sin confiar en lo anterior):
+- CORREGIDO: la puerta final del nivel 1 (PZ_Puerta2) y la del ritual del nivel 2 (PZ_PuertaRitual) tenian la
+  malla de la Hoja en NULL en el mapa: la salida del nivel 1 era un hueco con cielo y una pared invisible.
+  Ahora usan la misma malla/material que la puerta 1 (WCArchElemFlat_3 + I_1). Re-probado: cerrada con 2/3,
+  abierta con 3/3 y el bot gano el nivel 1 otra vez (149,1 s).
+- CORREGIDO: la tortuga no titilaba (el Select de I_RectuSembra.ProcesarVulnerable tenia las dos opciones en 0):
+  ahora Brillo alterna 3 <-> 0 cada ~0,17 s en los ultimos 3 s (medido tick a tick).
+- CORREGIDO: 'Accessed None' en BP_Enemy.ActualizarVision (Blackboard nulo al morir): IsValid + Branch.
+- Bot que camina (0 teletransportes, Normal): nivel 1 VICTORIA 149,8 s y 149,1 s; nivel 2 2 de 4 VICTORIAS
+  (183,7 s y 224,8 s) y 2 derrotas: el jefe hace dano casi constante si se lo mira desde el centro del ritual.
+  Probar el nivel 2 con personas (rebalanceado en FIX 4).
+- Map Check real (comando MAP CHECK en los 4 mapas, no solo el de arranque): MenuInicial y nivel4-0 0/0;
+  nivel4-2 y Nivel_Basilisco 1 advertencia cada uno (componente StaticMesh vacio de BP_Enemy). CERRADO en FIX 4.
+- Al cargar TODO /Game fallan 6 assets de Polyart que ningun mapa usa (DA_BodyPaintSettings sin clase y 5
+  SK_*_CelShaded que apuntan a mallas borradas). No afectan al juego; conviene borrarlos desde el editor. CERRADO en FIX 4.
+- Re-verificado: 0 Delay/acciones latentes en codigo propio (LoadAsset/SetTimer solo en Polyart/BPC_ModularParts,
+  no usado), Level Blueprints vacios, CreateWidget solo en HUD/menu, sin Source ni Plugins, .uproject = HEAD.
+- Standalone con teclas/clics reales: 1/2/3 (resalte MPC amarillo/celeste al mantener), Ctrl, Espacio, O,
+  resolucion 1600x900 real, VSync, sombras, limite de FPS, daltonismo visible e idioma ES/EN instantaneo.
+
+FIX 4 (cierre de los puntos abiertos de la validacion 3):
+- Map Check: BP_Enemy tenia un componente StaticMesh vacio que solo usaba un evento sin llamadas (codigo muerto que
+  creaba materiales dinamicos); se borro el componente y esos 2 nodos apuntan ahora a Mesh. Map Check real (MAP CHECK
+  sobre cada mapa, arranque sin plugin): MenuInicial 0/0, nivel4-0 0/0, nivel4-2 0/0, Nivel_Basilisco 0/0.
+- Polyart: los 6 assets rotos (DA_BodyPaintSettings sin clase y 5 redirectores SK_*_CelShaded a mallas borradas) no
+  tenian ningun referenciador; el editor no podia cargarlos para borrarlos, asi que se borraron los .uasset con el
+  editor cerrado. Los 3 warnings de GameplayTag se corrigieron registrando el tag Equipment.Armor.On en
+  Config/DefaultGameplayTags.ini. Cargando TODO /Game: 1171 assets, 78 Blueprints compilados, 0 fallos, 0 warnings.
+- Opciones: los desplegables se leian negro sobre oscuro; WBP_Opciones (unica) tiene ahora texto blanco sobre filas
+  oscuras y fila seleccionada azul. Capturado abierto en el menu y en el nivel, en ES y EN.
+- 'Como jugar' (DT_Textos, ES y EN): nivel 1 = 6 objetos (3 braseros + 3 tortugas) para la primera puerta y 3
+  braseros para la final; nivel 2 = 3 tortugas y ritual de 3 braseros (verificado: Requeridas 6/3 y 3/3 en los mapas).
+- Selector de niveles: sus 3 botones se traducen con DT_Textos (BtnNivel1/BtnNivel2/BtnNivelOrig) como el resto.
+- nivel4-0: el PlayerStart estaba contra el muro del fondo (camara a 23 uu del personaje); se movio de x=0 a x=330 en
+  el mismo pasillo: camara a 266 uu al aparecer.
+- Jefe: el disparo nacia a 500 uu del jefe, justo sobre el centro del ritual (impacto seguro). Ahora nace a 250 uu y
+  viaja hacia el jugador; cadencia fase 2 5,0 -> 6,5 s y fases 1/3 6,0 -> 7,5 s (lluvia 4 cada 7/6 s y DanoPorSegundo
+  12 sin cambios). Parado en el centro del ritual con el enemigo muerto: -24 de vida en 30 s (antes -56).
+  Bot que camina, Normal: nivel 2 4 de 4 VICTORIAS (203,4 s vida 27; 202,3 s 35; 161,2 s 44; 158,0 s 56) y nivel 1
+  VICTORIA en 148,4 s (vida 65); 0 'Accessed None' en todas las corridas.
+- Reglas duras re-verificadas por escaneo binario: 0 Delay/nodos latentes en assets propios, Level Blueprints sin
+  nodos, CreateWidget solo en HUD/menu, sin Source ni Plugins, .uproject igual a HEAD.
+- Sin validar: dificultad y duracion con jugadores humanos; build empaquetado.
