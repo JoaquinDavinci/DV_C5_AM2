@@ -192,8 +192,8 @@ Que se hizo:
 - Importacion FBX como SkeletalMesh + Skeleton + PhysicsAsset + animaciones, texturas propias del modelo (las del
   reptil se redujeron de 4096 a 2048). Material maestro propio M_Fab_Criatura (BaseTex, Tint, TintMezcla, Brillo
   emisivo para el parpadeo, ORM, normal) e instancias MI_Reptile_Cuerpo/Ojos, MI_TortugaMarina, MI_RanaChocolate/Ojos.
-- JEFE (BP_Basilisco): se reemplazaron las 10 columnas por el componente Reptil (SK_Reptile, escala 1.75: ~2,7 m de
-  alto contra ~1,8 m del jugador, pies apoyados en el piso). Capsula "Colision" (r 55, 2,7 m, invisible) que solo
+- JEFE (BP_Basilisco): se reemplazaron las 10 columnas por el componente Reptil (SK_Reptile, escala 1.3: ~1,96 m de
+  alto contra ~1,9 m del jugador, pies apoyados en el piso; ver seccion 9). Capsula "Colision" (r 45, 1,96 m, invisible) que solo
   bloquea al Pawn: el jugador ya no lo atraviesa y no afecta trazas ni proyectiles. Toda la logica previa sigue:
   HealthComponent, 3 fases, ritual, proyectiles, cinematica, HUD "Basilisco - Fase N - Vida X"). ABP_Basilisco corre de verdad: idle / caminar izq-der segun el paseo lateral
   (+-180 uu, agregado para que camine) y slot DefaultSlot para ataque (al disparar) y golpe (al recibir dano).
@@ -208,12 +208,12 @@ Que se hizo:
 - TORTUGA (I_RectuSembra): malla esqueletica SK_TortugaMarina con ABP_Tortuga usando SUS animaciones (idle, walk al
   ser empujada segun la velocidad fisica, sleep cuando no es vulnerable, hit montage al recibir Rictusempra).
   Rictusempra la vuelve rosa (MID Tint) y parpadea los ultimos segundos; la tecla 2 la resalta en rojo por MPC
-  (overlay). Sigue empujable con Flipendo y cuenta en las zonas (>=3). Escala 1.15: ~94 cm de largo y ~32 cm de
-  alto, apoyada en el piso (dormida, rosa y empujada). El Cube original es su cuerpo fisico invisible del mismo
-  tamano (90x80x32 cm); una caja "BlancoHechizo" (solo canal Visibility, 158x140x142 cm, sin fisica ni overlaps)
+  (overlay). Sigue empujable con Flipendo y cuenta en las zonas (>=3). Escala 2.8 (alto 4.0): ~1,87 m de largo con
+  las aletas y ~51 cm de alto, apoyada en el piso (dormida, rosa y empujada; ver seccion 9). El Cube original es su cuerpo
+  fisico invisible (158x176x32 cm); una caja "BlancoHechizo" (solo canal Visibility, 190x212x144 cm, sin fisica ni overlaps)
   permite que el line trace del hechizo, que sale a la altura del pecho, la siga alcanzando.
 - RANA (BP_RanaChocolate): SK_RanaBipeda con ABP_Rana (idle / correr segun el giro, animaciones propias del modelo)
-  y material chocolate. Escala 0.13: ~1,1 m de alto, con los pies en el piso (antes flotaba ~80 cm). Sigue curando
+  y material chocolate. Escala 0.22: ~1,84 m de alto, con los pies en el piso (antes flotaba ~80 cm). Sigue curando
   30, con su sonido y chispas, y se destruye al tocarla.
 - BP_Enemy (malla Polyart): la malla bajo 4 cm (Z -89 -> -93); los pies ahora tocan el piso.
 - ZONAS (BP_ZonaObjetivo / BP_ZonaTortuga): la base de neon (malla SM_ShowcasePlatform de Polyart, mas grande que la
@@ -364,3 +364,69 @@ Limitaciones honestas:
   escucharon (solo se verifico por logs de la sesion de editor); el jefe y las fases 2/3 se vieron antes (ajuste anterior), no en esta ronda.
 - Bot del nivel 2 sin sondeo de sonidos (3 corridas del autor, Normal): 2 victorias (191,9 s vida 40; 205,5 s vida 36) y 1 derrota a los 82 s en
   la entrada de la arena (mismo paso 'matar enemigo' en que el bot se queda quieto). Con las del agente sin sondeo: 4 de 5, igual que antes.
+
+==========================================================================
+9. TAMANO IGUAL AL DEL JUGADOR (jefe, tortuga, rana) - 2026-12-04, sin plugin, .uproject igual a HEAD
+==========================================================================
+Pedido: los enemigos Fab (jefe, tortuga, rana) deben tener mas o menos el tamano del jugador (~1,9 m medido con huesos).
+Medido en PIE (huesos + traza al piso), antes -> despues:
+  Jugador (ABP_Jugador) ......... 1,90 m (referencia, capsula ~1,8 m)
+  Jefe Reptil .................. 2,7 m (escala 1.75) -> 1,96 m (escala 1.3); capsula Pawn r 55 / 2,7 m -> r 45 / 1,96 m; pies a 0 cm del piso
+  Rana ......................... 1,1 m (0.13) -> 1,84 m (0.22); dedos a 0-1,5 cm del piso (offset de la malla Y 40 -> -8, Z -69 -> -70)
+  Tortuga ...................... 94 cm de largo y 32 cm de alto (1.15) -> 1,87 m de largo con aletas y 51 cm de alto (escala 2.8 en X/Y y 4.0 en Z)
+Limite honesto: la tortuga marina del pack es una malla MUY achatada (28 cm de alto sin escalar). Escalarla pareja hasta
+~1,3-1,4 m de alto la hacia de 4 m de largo, asi que se llevo el LARGO al tamano del jugador (1,87 m) y se estiro la
+altura 1,4 veces mas que el largo (alto 51 cm): se ve como un tortugon de la altura de la cintura del jugador, no de su
+altura. La rana (bipeda) y el jefe si igualan la altura del jugador.
+Cambios de jugabilidad por el tamano:
+- Tortuga: el instancia de nivel tiene escala 1.75, asi que el Cube fisico quedo en escala relativa (0.6, 0.75, 0.048) =
+  158x176x32 cm (antes 158x140x32): mismo ancho, algo mas largo, masa igual (100 kg fijos). La caja BlancoHechizo (hija
+  de la malla, escala absoluta 2.8/2.8/4.0) paso a (34, 38, 18) local = 190x212x144 cm en el mundo; es mas grande que la
+  tortuga a proposito para que el line trace del hechizo la siga alcanzando. Con una primera prueba (escala 2.2 y cube mas
+  grande) las tortugas 2 y 3 del nivel 1 se desplazaban 110-120 cm al iniciar porque su colision pisaba el muro
+  sur (y = -1730): PZ_Tortuga3 del nivel 1 se movio de y = -1660 a y = -1600. Ahora el Cube arranca en su lugar (deriva 0).
+- Rana: se midio el hueco de cada rana contra la geometria. Rana_Arena4 (nivel 2) pisaba una columna de la arena y se
+  movio 60 cm en -X (5650 -> 5590, y -1000). La rana del nicho (4154, -1620) cabe detras del dintel (dintel a 125 cm, rana
+  1,86 m detras, sin techo ni paredes cruzadas: muros x 4041-4268, y hasta -1729). Una primera version que corria a
+  Rana_Arena4/5 100 cm coincidio con que el bot recogiera una rana menos en el camino (3-4 curaciones en vez de 4-5; vida final 14 y 6 en
+  vez de ~45): se redujo al corrimiento minimo de 60 cm solo en Rana_Arena4 y volvio a ~45 (inferencia por conteo de curaciones).
+- Jefe: capsula Pawn mas chica; el ritual, proyectiles y fases no cambian (colores violeta/ambar/rojo, ABP y sonidos
+  intactos). Offset X de la malla 70 -> 52.
+Verificacion:
+- Arranque headless sin plugin: 1265 assets, 80 Blueprints compilados, 0 fallos; Map Check 0 errores / 0 advertencias
+  en los 4 mapas; escaneo binario 0 Delay / nodos latentes en assets propios; Level Blueprints sin logica de juego.
+- Bot que camina (sin sondeo de sonidos), Normal: nivel 1 VICTORIA a 147,0 s (vida 85) y 145,8 s (vida 70).
+  Nivel 2 con la configuracion final: 3 VICTORIAS de 4 corridas (181,7 s vida 46; 179,5 s vida 3; 162,8 s vida 44) y una
+  derrota a los 94 s en el paso "matar enemigo" de la entrada de la arena (el bot se queda quieto tirando Flipendo;
+  es la misma derrota conocida en las rondas anteriores, antes de cambiar nada del jefe, la tortuga o la rana).
+  Con la primera version de las ranas (corridas con el corrimiento de 100 cm): 2 victorias y 2 derrotas (las derrotas tambien en la entrada de la arena).
+  0 'Accessed None' / errores en los logs de las corridas.
+- Capturas en PIE (jugador junto a cada criatura): jefe violeta (fase 1), ambar (fase 2) y rojo (fase 3) a la altura
+  del jugador; tortuga dormida, rosa tras Rictusempra, empujada con Flipendo (sigue pegada al piso, alto 51-56 cm) y sobre
+  su placa celeste (el contador de zonas la cuenta: "Zonas 1 / 6"); rana corriendo y la rana del nicho detras del dintel.
+- El empaquetado se repitio despues y los nuevos tamanos se vieron en el .exe (ver el parrafo siguiente).
+
+Verificacion en el .exe del ajuste de tamanos (build recocido, 817 paquetes, 0 errores/advertencias): nivel 2 con clics y teclas reales; se ven tortugas dormidas del largo del jugador, la rana casi a su altura y el jefe violeta a la altura del jugador en la arena (Zona del ritual); log del juego sin errores.
+
+==========================================================================
+10. CAPTURAS PASO A PASO Y PRUEBA FINAL DEL BUILD (2026-12-05)
+==========================================================================
+Atlas_PasoAPaso.jpg (fuera del zip, en la carpeta de entrega) muestra cada estado y cada paso de los dos niveles con su
+instruccion, la tecla y el cambio de estado, mas el cuadro "como ganar" y "como perder". Origen de las capturas:
+- 83 capturas del editor (PIE, nivel 1 y 2, con HUD) con ficha en manifest.json + 17 del .exe empaquetado
+  (carpeta Capturas_paso_a_paso: editor_PIE y exe_empaquetado).
+- Cubre: resalte por hechizo, cerradura, braseros/zonas, tortuga (dormida, rosa, parpadeo, empujada, en placa, vuelve),
+  puertas, nicho + rana, trampas (con valor de vida antes/despues), enemigo (persigue, ataca, herido, muerto), Libro,
+  Opciones ES/EN, jefe (fase 1 violeta, 2 ambar, 3 rojo, golpe, proyectil, muerte), VICTORIA, DERROTA por vida y por tiempo.
+Probado en el .exe (build empaquetado, 817 paquetes, 0 errores/advertencias): menu, dificultad (Dificil 4:00), Como jugar,
+Creditos, Cargar partida (5 ranuras vacias), Opciones (ingles al instante y dentro del nivel), teclas 1/2/3, lanzar
+Alohomora, DERROTA por tiempo y Reiniciar; log del juego sin errores.
+Honesto - NO logrado o NO verificado:
+- Guardar/cargar una partida desde el .exe: no se llego al Libro en el .exe (se vio guardar en el editor, ranura 4 289 -> 249).
+  En el editor, el clic en "Cargar partida" no recargo el nivel; hay que probarlo con una persona en el .exe.
+- Pose de lanzamiento de Flipendo, animacion de muerte del jugador (la tapa la pantalla DERROTA), parpadeo del jefe al golpe.
+- El proyectil de la lanzadora es demasiado rapido para verse en una captura (la ficha lo dice).
+- Nivel 2: el bot que camina gana ~5 de 8 corridas; las derrotas son en el enemigo de la entrada de la arena (el bot se queda
+  quieto). Mucho mas facil para una persona que esquiva, pero conviene una prueba humana de ese tramo.
+- El pasillo inicial del nivel 2 es oscuro (el jugador se ve como silueta).
+- Audio no escuchado; 2560x1080 real no probado.
